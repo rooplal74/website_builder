@@ -1,19 +1,39 @@
+import api from '@/configs/axios';
+import { authClient } from '@/lib/auth-client';
 import { Loader2Icon } from 'lucide-react';
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 const home = () => {
+
+  const {data: session} = authClient.useSession()
+  const navigate = useNavigate()
 
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
 
   const onSubmitHandler = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
-    setLoading(true);
-    // Simulate an API call
-    console.log('Creating website with:', input);
-    setTimeout(() => {
-      setLoading(false)
-    }, 3000);
+    try {
+      if(!session?.user){
+        return toast.error('Please sign in to create a project')
+      }else if(!input.trim()){
+        return toast.error('Please enter a message')
+      }
+      setLoading(true)
+      const {data} = await api.post('/api/user/project', {initial_prompt: input});
+      setLoading(false);
+      console.log("API RESPONSE:", data);
+      if (!data?.project?.id){
+        console.log("Inavlid response:", data);
+        return toast.error("ProjectID missing");
+      }
+      navigate(`/projects/${data.project.id}`);
+    } catch (error: any) {
+      setLoading(false);
+      toast.error(error?.response?.data?.message || error.message);
+      console.log(error);
+    }
    
   }
   return (

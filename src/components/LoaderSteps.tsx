@@ -37,12 +37,5 @@ const LoaderSteps = () => {
     )
 }
 
-const LoaderSteps = () => {
-  return (
-    <div>
-      
-    </div>
-  )
-}
 
 export default LoaderSteps

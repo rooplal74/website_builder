@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "re
 import type { Project } from "../types";
 import { iframeScript } from "../assets/assets";
 import EditorPanel from "./EditorPanel";
+import LoaderSteps from "./LoaderSteps";
 
 
 interface ProjectPreviewProps{
@@ -77,14 +78,7 @@ const ProjectPreview = forwardRef<ProjectPreviewRef, ProjectPreviewProps>(({proj
     }
 
     const injectPreview = (html: string)=>{
-        if(!html) return '';
-        if(!showEditorPanel) return html
-
-        if(html.includes('</body>')){
-            return html.replace('</body>', iframeScript + '</body>')
-        }else{
-            return html + iframeScript;
-        }
+      return html;
     }
 
 
@@ -93,33 +87,27 @@ const ProjectPreview = forwardRef<ProjectPreviewRef, ProjectPreviewProps>(({proj
       {project.current_code ? (
         <>
         <iframe 
-        ref={iframeRef} 
-        srcDoc={injectPreview(project.current_code || `
-          <html>
-            <body style="background:black;color:white;">
-              <h1>Preview Working ✅</h1>
-            </body>
-          </html>
-        `)}
-        className={`h-full max-sm:w-full ${resolutions[device]} mx-auto transition-all`}
+          ref={iframeRef}
+          srcDoc={`
+            <!DOCTYPE html>
+            <html>
+              <head>
+                <meta charset="UTF-8" />
+                <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+              </head>
+              <body>
+                ${project.current_code || "<h1 style='color:white'>No Code</h1>"}
+              </body>
+            </html>
+            `}
+          className="h-full w-full"
         />
-        {showEditorPanel && selectedElement && (
-          <EditorPanel selectedElement={selectedElement}
-          onUpdate={handleUpdate} onClose={()=>{
-            setSelectedElement(null);
-            if(iframeRef.current?.contentWindow){
-              iframeRef.current.contentWindow.postMessage({type: 'CLEAR_SELECTION_REQUEST'}, '*')
-            }
-          }} />
-        )}
         </>
       ): isGenerating ? (
-        <div className="flex items-centeer justify-center h-full text-white">
-          Loading...
-        </div>
+        <LoaderSteps />
       ) : (
-        <div className="flex items-center justify-center h-full text-gray-400">
-          NO preview available
+        <div className="flex items-center justify-center h-full text-white">
+          <p>No preview available</p>
         </div>
       )}
     </div>
